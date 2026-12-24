@@ -34,12 +34,23 @@ import static br.com.paginasemdia.Look.Symbol.CLOSE;
 public final class MainActivity extends Activity {
     private static final int PICK_EPUB = 364;
     private static final ExecutorService IMPORTER = Executors.newSingleThreadExecutor();
+    /** Downloads do acervo em paralelo à importação local, que não deve esperar a rede. */
+    private static final ExecutorService DOWNLOADS = Executors.newFixedThreadPool(2);
+    /** A Activity visível; downloads iniciados antes de girar a tela avisam a nova. */
+    static MainActivity current;
 
     ReadingStore store;
     Look ui;
     HomeScreen home;
     ReaderScreen reader;
-    boolean achievements;
+    static final int TAB_LIBRARY = 0;
+    static final int TAB_CATALOG = 1;
+    static final int TAB_ACHIEVEMENTS = 2;
+
+    int tab;
+    /** Estático para sobreviver à recriação da Activity (rotação, tema). */
+    static final CatalogState catalog = new CatalogState();
+    CatalogScreen catalogScreen;
     boolean importing;
     File library;
     private Dialog sheet;
@@ -52,13 +63,14 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        current = this;
         store = new ReadingStore(getSharedPreferences("reading", MODE_PRIVATE));
         ui = new Look(this, store.theme());
         library = new File(getFilesDir(), "books");
         currentDate = java.time.LocalDate.now();
         configureWindow();
         if (state != null) {
-            achievements = state.getBoolean("achievements");
+            tab = Math.max(0, Math.min(2, state.getInt("tab")));
             String bookId = state.getString("book");
             if (bookId != null) {
                 try {
@@ -68,7 +80,7 @@ public final class MainActivity extends Activity {
                 }
             }
         }
-        if (reader == null) showLibrary(achievements);
+        if (reader == null) showHome(tab);
         if (state == null) handleIntent(getIntent());
     }
 
@@ -120,7 +132,7 @@ public final class MainActivity extends Activity {
         java.time.LocalDate today = java.time.LocalDate.now();
         if (today.equals(currentDate)) return;
         currentDate = today;
-        if (home != null && reader == null) showLibrary(achievements);
+        if (home != null && reader == null && tab != TAB_CATALOG) showHome(tab);
     }
 
     @Override protected void onStart() {
@@ -153,18 +165,19 @@ public final class MainActivity extends Activity {
             reader.save();
             out.putString("book", reader.book.id);
         }
-        out.putBoolean("achievements", achievements);
+        out.putInt("tab", tab);
         super.onSaveInstanceState(out);
     }
 
     @Override protected void onDestroy() {
         if (sheet != null) sheet.dismiss();
         if (reader != null) reader.dispose();
+        if (current == this) current = null;
         super.onDestroy();
     }
 
     @Override public void onBackPressed() {
-        if (reader != null || achievements) showLibrary(false);
+        if (reader != null || tab != TAB_LIBRARY) showHome(TAB_LIBRARY);
         else super.onBackPressed();
     }
 
@@ -195,13 +208,14 @@ public final class MainActivity extends Activity {
         return books;
     }
 
-    void showLibrary(boolean showAchievements) {
+    void showHome(int selected) {
         if (reader != null) {
             reader.save();
             reader.dispose();
             reader = null;
         }
-        achievements = showAchievements;
+        tab = selected;
+        catalogScreen = null;
         home = new HomeScreen(this);
         home.show();
     }
@@ -212,6 +226,7 @@ public final class MainActivity extends Activity {
             reader.dispose();
         }
         home = null;
+        catalogScreen = null;
         store.opened(book);
         reader = new ReaderScreen(this, book);
         reader.show();
@@ -271,6 +286,66 @@ public final class MainActivity extends Activity {
         });
     }
 
+    /** O livro do acervo que já está na biblioteca, ou null. */
+    EpubBook ownedBook(Catalog.Entry entry) {
+        String id = store.catalogBook(entry.key());
+        if (!id.matches("[0-9a-f]{64}")) return null;
+        File directory = new File(library, id);
+        if (!directory.isDirectory()) return null;
+        try {
+            return EpubBook.open(directory);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    /** Baixa um livro do acervo direto para o importador, sem gravar o EPUB em pastas públicas. */
+    void downloadBook(Catalog.Entry entry, boolean openAfter) {
+        if (catalog.downloading.contains(entry.key())) return;
+        catalog.downloading.add(entry.key());
+        if (catalogScreen != null) catalogScreen.render();
+        toast("Baixando “" + entry.title() + "”…");
+        DOWNLOADS.execute(() -> {
+            EpubBook book = null;
+            String error = "";
+            try (InputStream source = Net.open(entry.epub(), 128L * EpubBook.MIB)) {
+                book = EpubBook.importBook(source, Catalog.safeFileName(entry.title()), library, getCacheDir());
+            } catch (IOException e) {
+                error = friendly(e, "Não foi possível baixar o livro.");
+                android.util.Log.w("PaginasEmDia", "Falha ao baixar do acervo", e);
+            } catch (RuntimeException | StackOverflowError e) {
+                error = "O livro baixado não pôde ser aberto.";
+                android.util.Log.w("PaginasEmDia", "EPUB do acervo inválido", e);
+            }
+            EpubBook downloaded = book;
+            String message = error;
+            if (downloaded != null) store.linkCatalog(entry.key(), downloaded.id);
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                catalog.downloading.remove(entry.key());
+                MainActivity target = current;
+                if (target == null || target.isDestroyed() || target.isFinishing()) return;
+                if (downloaded == null) target.toast(message);
+                else if (openAfter && target.reader == null && target.tab == TAB_CATALOG) target.openBook(downloaded);
+                else target.toast("“" + downloaded.title + "” está na sua biblioteca.");
+                if (target.catalogScreen != null) target.catalogScreen.render();
+            });
+        });
+    }
+
+    /** Mensagem de erro para a pessoa, sem caminhos nem detalhes internos. */
+    static String friendly(IOException e, String fallback) {
+        if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException) {
+            return "Sem conexão com a internet. Verifique a rede e tente de novo.";
+        }
+        if (e instanceof java.net.SocketTimeoutException) return "O acervo demorou demais para responder. Tente de novo.";
+        if (e instanceof javax.net.ssl.SSLException) return "Não foi possível abrir uma conexão segura com o acervo.";
+        String text = e.getMessage();
+        if (text != null && !text.contains("/") && !text.contains("\\") && !text.contains("http") && text.length() < 120) {
+            return text;
+        }
+        return fallback;
+    }
+
     private String displayName(Uri uri) {
         if ("content".equals(uri.getScheme())) {
             try (Cursor cursor = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME},
@@ -294,7 +369,7 @@ public final class MainActivity extends Activity {
 
     void changeAppearance() {
         ui = new Look(this, store.theme());
-        if (reader == null) showLibrary(achievements);
+        if (reader == null) showHome(tab);
         else reader.restyle();
     }
 

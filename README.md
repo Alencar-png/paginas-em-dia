@@ -1,6 +1,6 @@
 # Páginas em Dia
 
-Leitor de EPUB para Android 8.0 ou superior. Leia offline, retome o livro no ponto em que parou e acompanhe sua meta de cinco páginas por dia. O app guarda a biblioteca e o progresso no aparelho e funciona sem conta ou permissão de internet.
+Leitor de EPUB para Android 8.0 ou superior. Baixe clássicos em domínio público no Acervo, leia offline virando as páginas como num livro, retome no ponto em que parou e acompanhe sua meta de cinco páginas por dia. O app guarda a biblioteca e o progresso no aparelho e funciona sem conta. A internet só é usada no Acervo.
 
 **[Baixar o APK 2.0](https://github.com/Alencar-png/paginas-em-dia/releases/download/v2.0/Paginas-em-Dia-2.0.apk)** · [Ver versões](https://github.com/Alencar-png/paginas-em-dia/releases) · [Licença MIT](LICENSE)
 
@@ -13,14 +13,19 @@ Leitor de EPUB para Android 8.0 ou superior. Leia offline, retome o livro no pon
 ## Comece a ler
 
 1. Baixe o APK no celular e abra o arquivo para instalar.
-2. Toque em **Importar EPUB** e escolha um livro no aparelho.
-3. Abra o livro e toque em **Aa** para ajustar o texto.
+2. Abra a aba **Acervo** e baixe um livro, ou toque em **Importar EPUB** e escolha um arquivo do aparelho.
+3. Abra o livro e vire as páginas arrastando para o lado ou tocando nas bordas da tela. Toque em **Aa** para ajustar o texto e a animação.
 
 O leitor aceita EPUB 2 e 3 com texto ajustável e sem DRM. Livros com layout fixo e arquivos PDF não são compatíveis. A numeração das páginas é própria do aplicativo e pode diferir da edição impressa.
 
 ## Recursos
 
-- **Leitura** com temas claro, escuro e sépia, duas opções de fonte e ajustes de tamanho e espaçamento. A leitura biônica destaca o início das palavras.
+- **Acervo** com livros gratuitos e em domínio público, sem DRM:
+  - **Em português** e **Mais lidos no mundo**, do [Project Gutenberg](https://www.gutenberg.org), pelo catálogo OPDS oficial;
+  - **Wikisource Brasil**, com romances brasileiros e outras obras da [Wikisource em português](https://pt.wikisource.org), convertidos em EPUB pelo [ws-export](https://github.com/wikimedia/ws-export).
+
+  Busque por título ou autor, veja a ficha e baixe com um toque. O livro vai direto para a biblioteca e passa a funcionar sem internet.
+- **Leitura paginada**, sem rolagem: o texto ocupa a tela inteira e vira com animação de **folhear** (a página gira pela lombada) ou de **deslizar**. Também há a opção **sem animação**. Temas claro, escuro e sépia, duas opções de fonte e ajustes de tamanho e espaçamento. A leitura biônica destaca o início das palavras.
 - **Navegação** por sumário, marcadores ou número da página. A busca encontra palavras mesmo quando você digita sem acentos.
 - **Progresso** por livro, com retomada da posição de leitura. Ao importar um livro já iniciado, você pode registrar as páginas anteriores sem ganhar XP retroativo.
 - **Conquistas** com meta diária, sequência de dias de leitura, XP, níveis e medalhas.

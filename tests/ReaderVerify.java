@@ -81,6 +81,68 @@ public class ReaderVerify {
         recovered.markRead(longBook, 149, today);
         check(recovered.stats(today).today() == 1 && recovered.readPages(longBook) == 150, "Nova página após salto");
         System.out.println("Verificações por EPUB, posição, metas, sequência e medalhas aprovadas.");
+        verifyCatalog();
+    }
+
+    private static void verifyCatalog() {
+        String opds = """
+                <?xml version="1.0" encoding="utf-8"?>
+                <feed xmlns="http://www.w3.org/2005/Atom">
+                <link rel="self" href="/ebooks/search.opds/?query=machado+l.pt"/>
+                <entry><id>https://www.gutenberg.org/ebooks/55752.opds</id>
+                <title>Dom Casmurro (Portuguese)</title><content type="text">Machado de Assis</content></entry>
+                <entry><id>https://www.gutenberg.org/ebooks/55752.opds</id><title>Repetido (Portuguese)</title></entry>
+                <entry><title>Ordenar por popularidade</title></entry>
+                <entry><id>https://www.gutenberg.org/ebooks/1.opds</id><title>A Biblia (Portuguese)</title><content>5272 downloads</content></entry>
+                <entry><id>https://www.gutenberg.org/ebooks/67780.opds</id><title>Yayá Garcia &amp; outros (Portuguese)</title></entry>
+                <link rel="next" href="/ebooks/search.opds/?query=l.pt&amp;sort_order=downloads&amp;start_index=26"/>
+                </feed>""";
+        Catalog.Source gutenberg = Catalog.SOURCES[0];
+        check(gutenberg.url("").equals("https://www.gutenberg.org/ebooks/search.opds/?query=l.pt&sort_order=downloads"),
+                "Lista em português por popularidade");
+        check(gutenberg.url("dom casmurro").endsWith("?query=dom%20casmurro%20l.pt"), "Busca em português");
+        Catalog.Page page = gutenberg.parse(opds, gutenberg.url(""));
+        check(page.entries().size() == 3, "Entradas do OPDS sem repetição nem navegação");
+        check(page.entries().get(1).author().isEmpty() && page.entries().get(1).downloads() == 5272, "Downloads no lugar do autor");
+        Catalog.Entry dom = page.entries().get(0);
+        check(dom.title().equals("Dom Casmurro") && dom.author().equals("Machado de Assis") && dom.language().equals("Português"),
+                "Título, autor e idioma do Gutenberg");
+        check(dom.epub().equals("https://www.gutenberg.org/ebooks/55752.epub3.images")
+                && dom.cover().equals("https://www.gutenberg.org/cache/epub/55752/pg55752.cover.medium.jpg"), "EPUB e capa pelo id");
+        check(page.entries().get(2).title().equals("Yayá Garcia & outros"), "Entidades XML no título");
+        check(page.next().equals("https://www.gutenberg.org/ebooks/search.opds/?query=l.pt&sort_order=downloads&start_index=26"),
+                "Próxima página do OPDS");
+
+        Catalog.Source wikisource = Catalog.SOURCES[1];
+        String search = "{\"continue\":{\"sroffset\":40,\"continue\":\"-||\"},\"query\":{\"search\":["
+                + "{\"ns\":0,\"title\":\"Iracema\",\"snippet\":\"<span class=\\\"searchmatch\\\">Iracema</span> por Jos\\u00e9 de Alencar 2241IracemaJos\\u00e9\"},"
+                + "{\"ns\":0,\"title\":\"Iracema/VIII\",\"snippet\":\"cap\u00edtulo\"},"
+                + "{\"ns\":0,\"title\":\"O Guarani\",\"snippet\":\"romance\"}]}}";
+        String url = wikisource.url("iracema");
+        Catalog.Page found = wikisource.parse(search, url);
+        check(found.entries().size() == 2, "Wikisource sem capítulos soltos");
+        check(found.entries().get(0).author().equals("José de Alencar"), "Autor tirado do trecho da Wikisource");
+        check(found.entries().get(1).epub().equals("https://ws-export.wmcloud.org/?format=epub-3&lang=pt&page=O_Guarani"),
+                "EPUB gerado pelo ws-export");
+        check(found.next().equals(url + "&sroffset=40"), "Próxima página da busca na Wikisource");
+        check(wikisource.parse(search, found.next()).next().equals(url + "&sroffset=40"), "Paginação não acumula parâmetros");
+        String listing = "{\"continue\":{\"cmcontinue\":\"page|41|9\"},\"query\":{\"categorymembers\":"
+                + "[{\"ns\":0,\"title\":\"A escrava Isaura\"}]}}";
+        Catalog.Page category = wikisource.parse(listing, wikisource.url(""));
+        check(category.entries().get(0).key().equals("wikisource:A_escrava_Isaura")
+                && category.next().endsWith("&cmcontinue=page%7C41%7C9"), "Lista de romances brasileiros");
+
+        check(Net.allowed("https://www.gutenberg.org/ebooks/1.epub3.images") && !Net.allowed("http://www.gutenberg.org/x")
+                && !Net.allowed("https://exemplo.com/livro.epub") && !Net.allowed("https://www.gutenberg.org.exemplo.com/"),
+                "Somente HTTPS nos hosts do acervo");
+        check(Catalog.safeFileName("A/B: C?").equals("AB C.epub"), "Nome de arquivo seguro");
+        try {
+            Json.parse("{\"a\": [1, 2");
+            throw new AssertionError("JSON incompleto aceito");
+        } catch (IllegalArgumentException expected) {
+            // ok
+        }
+        System.out.println("Verificações do acervo aprovadas.");
     }
 
     private static SharedPreferences memoryPreferences() {

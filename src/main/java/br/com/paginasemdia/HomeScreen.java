@@ -44,8 +44,11 @@ final class HomeScreen {
         content.setPadding(gutter, ui.d(8), gutter, ui.d(23));
         scroller.addView(content, new ScrollView.LayoutParams(-1, -2));
 
-        if (activity.achievements) buildAchievements(content);
-        else buildLibrary(content);
+        switch (activity.tab) {
+            case MainActivity.TAB_ACHIEVEMENTS -> buildAchievements(content);
+            case MainActivity.TAB_CATALOG -> new CatalogScreen(activity, scroller).build(content);
+            default -> buildLibrary(content);
+        }
 
         root.addView(scroller, new LinearLayout.LayoutParams(-1, 0, 1));
         root.addView(ui.separator());
@@ -144,12 +147,14 @@ final class HomeScreen {
         title.setTypeface(Look.SERIF_BOLD);
         title.setGravity(Gravity.CENTER);
         empty.addView(title, ui.gap(-1, -2, 13));
-        TextView message = ui.text("Escolha um arquivo EPUB do aparelho.", 14, p.subtle());
+        TextView message = ui.text("Baixe um clássico no Acervo ou escolha um EPUB do aparelho.", 14, p.subtle());
         message.setGravity(Gravity.CENTER);
         empty.addView(message, ui.gap(-1, -2, 7));
-        View add = ui.action("Importar EPUB", PLUS, true, activity::pickBook);
+        View browse = ui.action("Explorar o Acervo", GLOBE, true, () -> activity.showHome(MainActivity.TAB_CATALOG));
+        empty.addView(browse, ui.gap(-2, -2, 17));
+        View add = ui.action("Importar EPUB", PLUS, false, activity::pickBook);
         importButtons.add(add);
-        empty.addView(add, ui.gap(-2, -2, 17));
+        empty.addView(add, ui.gap(-2, -2, 9));
         return empty;
     }
 
@@ -304,15 +309,18 @@ final class HomeScreen {
         LinearLayout bar = ui.row();
         ui.padding(bar, 13, 6);
         bar.setBackgroundColor(p.paper());
-        bar.addView(tab(BOOK, "Biblioteca", false), new LinearLayout.LayoutParams(0, -1, 1));
+        bar.addView(tab(BOOK, "Biblioteca", MainActivity.TAB_LIBRARY), new LinearLayout.LayoutParams(0, -1, 1));
+        LinearLayout.LayoutParams middle = new LinearLayout.LayoutParams(0, -1, 1);
+        middle.leftMargin = ui.d(7);
+        bar.addView(tab(GLOBE, "Acervo", MainActivity.TAB_CATALOG), middle);
         LinearLayout.LayoutParams right = new LinearLayout.LayoutParams(0, -1, 1);
         right.leftMargin = ui.d(7);
-        bar.addView(tab(TROPHY, "Conquistas", true), right);
+        bar.addView(tab(TROPHY, "Conquistas", MainActivity.TAB_ACHIEVEMENTS), right);
         return bar;
     }
 
-    private View tab(Look.Symbol symbol, String label, boolean achievements) {
-        boolean selected = activity.achievements == achievements;
+    private View tab(Look.Symbol symbol, String label, int target) {
+        boolean selected = activity.tab == target;
         int color = selected ? p.accent() : p.subtle();
         LinearLayout item = ui.compact() ? ui.col() : ui.row();
         item.setGravity(Gravity.CENTER);
@@ -329,7 +337,7 @@ final class HomeScreen {
             item.addView(title);
         }
         ui.interactive(item, label, () -> {
-            if (!selected) activity.showLibrary(achievements);
+            if (!selected) activity.showHome(target);
         });
         return item;
     }

@@ -88,6 +88,8 @@ final class SettingsSheet {
                 value -> activity.store.setSans(value == 1));
         choices(activity, body, "Espaço entre linhas", new String[]{"1,4", "1,65", "1,95"}, activity.store.spacing(),
                 activity.store::setSpacing);
+        choices(activity, body, "Virar a página", new String[]{"Folhear", "Deslizar", "Sem animação"},
+                activity.store.turnStyle(), activity.store::setTurnStyle);
         activity.showSheet("Ajustes de leitura", body);
     }
 

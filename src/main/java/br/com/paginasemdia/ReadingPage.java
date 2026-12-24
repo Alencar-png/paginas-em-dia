@@ -19,26 +19,29 @@ final class ReadingPage {
         String family = sans ? "sans-serif" : "Georgia, 'Noto Serif', serif";
         String leading = spacing == 0 ? "1.4" : spacing == 2 ? "1.95" : "1.65";
         String css = String.format(Locale.ROOT, """
-                :root { color-scheme: %s; }
+                :root { color-scheme: %s; --pad: max(clamp(20px, 5.4vw, 52px), calc((100vw - 700px) / 2)); }
                 *, *::before, *::after { box-sizing: border-box; }
-                html { background: %s; color: %s; }
-                body { margin: 0 auto; padding: 22px 20px 28px; padding: 22px clamp(20px, 5.4vw, 52px) 28px; max-width: 700px;
+                html { height: 100%%; overflow: hidden; background: %s; color: %s; }
+                body { margin: 0; width: 100vw; height: 100vh; padding: 22px 0 26px;
+                       column-width: 100vw; column-count: 1; column-gap: 0; column-fill: auto;
                        font: %dpx/%s %s; word-wrap: break-word; overflow-wrap: anywhere;
                        -webkit-text-size-adjust: 100%%; }
-                p, ul, ol, dl, pre { margin: 0 0 .95em; }
-                h1, h2, h3, h4, h5, h6 { margin: .35em 0 .65em; line-height: 1.23; }
+                p, ul, ol, dl, pre { margin: 0 0 .95em; orphans: 2; widows: 2; }
+                h1, h2, h3, h4, h5, h6 { margin: .35em 0 .65em; line-height: 1.23; break-after: avoid; }
                 h1 { font-size: 1.58em; } h2 { font-size: 1.32em; } h3 { font-size: 1.16em; }
                 h4, h5, h6 { font-size: 1em; }
-                body > :first-child { margin-top: 0; }
+                .folha { padding: 0 var(--pad); }
+                .folha > :first-child { margin-top: 0; }
                 .bi { font-weight: bold; font-weight: 750; }
                 a[href] { color: %s; text-underline-offset: .16em; }
-                img { display: block; max-width: 100%%; max-height: 72vh; height: auto; margin: .55em auto; object-fit: contain; }
-                figure { margin: 0 0 1.1em; }
+                img { display: block; max-width: 100%%; max-height: calc(100vh - 80px); height: auto; margin: .55em auto;
+                      object-fit: contain; break-inside: avoid; }
+                figure { margin: 0 0 1.1em; break-inside: avoid; }
                 figcaption { font-size: .82em; line-height: 1.45; text-align: center; }
                 blockquote { margin: 0 0 .95em; padding-inline-start: .8em; border-inline-start: 2px solid %s; }
                 hr { border: 0; border-top: 1px solid %s; margin: 1.4em 0; }
                 table { max-width: 100%%; border-collapse: collapse; margin: .55em 0; font-size: .82em; }
-                td, th { padding: .3em; border: 1px solid %s; }
+                td, th { padding: .3em; border: 1px solid %s; } tr { break-inside: avoid; }
                 pre { white-space: pre-wrap; overflow-wrap: anywhere; } code { font-size: .85em; }
                 mark { background: #e9bc81; color: #30231b; }
                 """, isDark(paper) ? "dark" : "light", hex(paper), hex(ink), fontSize, leading, family,
@@ -49,7 +52,7 @@ final class ReadingPage {
                 <meta name="viewport" content="width=device-width,initial-scale=1">
                 <meta http-equiv="Content-Security-Policy"
                  content="default-src 'none'; img-src https://livro.invalid; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-                <style>""" + css + "</style></head><body>" + body + "</body></html>";
+                <style>""" + css + "</style></head><body><div class=\"folha\">" + body + "</div></body></html>";
     }
 
     private static boolean isDark(int color) {

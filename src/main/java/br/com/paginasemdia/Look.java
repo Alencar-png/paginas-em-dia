@@ -34,7 +34,7 @@ final class Look {
                     0xff68513c, 0xff773d41, 0xfffff4dc, 0xffead2c0, 0xffd8c5a8, 0xffdecaae, 0xff3d6244)
     };
 
-    enum Symbol { BOOK, TROPHY, PLUS, GEAR, BACK, NEXT, LIST, FLAME, STAR, CHECK, CLOSE, TYPE, FLAG, LOCK, BOOKMARK, SAVED, SEARCH, DOWN }
+    enum Symbol { BOOK, TROPHY, PLUS, GEAR, BACK, NEXT, LIST, FLAME, STAR, CHECK, CLOSE, TYPE, FLAG, LOCK, BOOKMARK, SAVED, SEARCH, DOWN, GLOBE, DOWNLOAD }
 
     final Context context;
     final Palette p;
@@ -239,6 +239,18 @@ final class Look {
                     path(c, 15.5f, 15.5f, 20, 20);
                 }
                 case DOWN -> path(c, 6, 9, 12, 15, 18, 9);
+                case GLOBE -> {
+                    c.drawCircle(12, 12, 8.5f, paint);
+                    c.drawOval(8.3f, 3.5f, 15.7f, 20.5f, paint);
+                    path(c, 3.5f, 12, 20.5f, 12);
+                    path(c, 5, 7.5f, 19, 7.5f);
+                    path(c, 5, 16.5f, 19, 16.5f);
+                }
+                case DOWNLOAD -> {
+                    path(c, 12, 4, 12, 15);
+                    path(c, 7.5f, 10.5f, 12, 15, 16.5f, 10.5f);
+                    path(c, 5, 19.5f, 19, 19.5f);
+                }
                 case BOOK -> {
                     path(c, 12, 6, 8, 4.4f, 3, 5, 3, 18, 8, 17.4f, 12, 19, 16, 17.4f, 21, 18, 21, 5, 16, 4.4f, 12, 6, 12, 19);
                     path(c, 6, 9, 9, 9.6f);

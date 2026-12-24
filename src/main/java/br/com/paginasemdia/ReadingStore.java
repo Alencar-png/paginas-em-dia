@@ -99,6 +99,11 @@ final class ReadingStore {
     void setSans(boolean enabled) { prefs.edit().putBoolean("sans", enabled).apply(); }
     int spacing() { return prefs.getInt("spacing", 1); }
     void setSpacing(int value) { prefs.edit().putInt("spacing", value).apply(); }
+    /** Liga um livro do acervo ao livro importado, para a aba Acervo oferecer "Ler". */
+    String catalogBook(String key) { return prefs.getString("catalog." + key, ""); }
+    void linkCatalog(String key, String bookId) { prefs.edit().putString("catalog." + key, bookId).apply(); }
+    int turnStyle() { return Math.max(0, Math.min(2, prefs.getInt("turnStyle", 0))); }
+    void setTurnStyle(int value) { prefs.edit().putInt("turnStyle", value).apply(); }
 
     Stats stats(LocalDate today) {
         String date = today.toString();
