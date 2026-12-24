@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Páginas em Dia</string>
+    <style name="ReaderTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#FBF7F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#72344C</item>
+        <item name="android:windowSplashScreenBackground">#FBF7F1</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_reader</item>
+    </style>
+</resources>

@@ -1,0 +1,16 @@
+/build/
+*.apk
+*.aab
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pem
+*.key
+*.epub
+*.env
+.env.*
+local.properties
+__pycache__/
+.idea/
+.vscode/
