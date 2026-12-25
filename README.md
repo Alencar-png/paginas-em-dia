@@ -2,7 +2,7 @@
 
 Leitor de EPUB para Android 8.0 ou superior. Baixe clássicos em domínio público no Acervo, leia offline virando as páginas como num livro, retome no ponto em que parou e acompanhe sua meta de cinco páginas por dia. O app guarda a biblioteca e o progresso no aparelho e funciona sem conta. A internet só é usada no Acervo.
 
-**[Baixar o APK 2.0](https://github.com/Alencar-png/paginas-em-dia/releases/download/v2.0/Paginas-em-Dia-2.0.apk)** · [Ver versões](https://github.com/Alencar-png/paginas-em-dia/releases) · [Licença MIT](LICENSE)
+**[Baixar o APK 2.1](https://github.com/Alencar-png/paginas-em-dia/releases/download/v2.1/Paginas-em-Dia-2.1.apk)** · [Ver versões](https://github.com/Alencar-png/paginas-em-dia/releases) · [Licença MIT](LICENSE)
 
 <p align="center">
   <img alt="Biblioteca com a meta diária e o progresso por livro" src="docs/biblioteca.png" width="31%">
